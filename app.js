@@ -102,7 +102,7 @@ async function reportView() {
   const assets = await db.list("assets");
   const f = {
     device: h("input", { placeholder: "เช่น เครื่องพิมพ์ห้องธุรการ, Wi-Fi, Zoom" }),
-    location: h("input", { placeholder: "เช่น ชั้น 2 ห้องธุรการ" }),
+    location: select({ "": "เลือกสถานที่", ...asOptions(["ห้องสำนักงาน","ห้องทรัพย์สินทางปัญญา","ห้องประชุมใหญ่","ห้อง inwall 2","ห้องประชุม inwall 3","ห้องประชุม inwall 4","ห้องประชุม inwall 5","ห้อง Food Maker Space"]) }),
     started_when: startedWhen(),
     description: h("textarea", { placeholder: "เช่น สั่งพิมพ์แล้วไม่ออก มีไฟสีแดงกะพริบ ลองปิดเปิดเครื่องแล้ว" })
   };
