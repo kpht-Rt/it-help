@@ -331,7 +331,13 @@ function trendChart(counts, prevTotal) {
 async function statsView() {
   const rows = await db.list("tickets");
   const now = new Date();
-  const month = h("input", { type: "month", value: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}` });
+  const TH_MONTH = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+  const mkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const keys = new Set([mkey(now)]);
+  rows.forEach(t => keys.add(mkey(new Date(t.created_at))));
+  for (let i = 1; i <= 5; i++) keys.add(mkey(new Date(now.getFullYear(), now.getMonth() - i, 1)));
+  const monthOpts = Object.fromEntries([...keys].sort().reverse().map(k => [k, `${TH_MONTH[+k.slice(5) - 1]} ${+k.slice(0, 4) + 543}`]));
+  const month = select(monthOpts, mkey(now));
   const out = h("div");
   let current = [];
   const draw = () => {
