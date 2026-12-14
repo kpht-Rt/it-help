@@ -387,7 +387,7 @@ async function statsView() {
         alertBox("ยังไม่ปิดเกิน 7 วัน", slow, "warn2"),
         alertBox("เร่งด่วนที่ยังไม่ปิด", urgentOpen, "bad")),
       h("h3", {}, "ภาพรวมของเดือนที่เลือก"),
-      h("div", { class: "row" },
+      h("div", { class: "row stats5" },
         stat("เรื่องที่แจ้งทั้งหมด", current.length),
         stat("ดำเนินการเสร็จสิ้น", current.filter(t => t.status === "closed").length),
         stat("ผู้แจ้งแก้ไขได้เอง", pct(current.filter(t => t.self_solved).length, current.length)),

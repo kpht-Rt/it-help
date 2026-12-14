@@ -48,3 +48,6 @@ img.attach{display:block;max-width:100%;margin-top:8px;border-radius:8px;border:
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 svg.trend{width:100%;height:auto;max-height:190px}
 .alert,.fill,svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.row.stats5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(min-width:900px){.row.stats5{grid-template-columns:repeat(5,1fr)}}
+.stats5 .card{padding:10px}
