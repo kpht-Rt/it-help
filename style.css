@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;font-family:"IBM Plex Sans Thai","Noto Sans Thai",Sarabun,system-ui,sans-serif;font-size:15.5px;-webkit-font-smoothing:antialiased;background:#f4f6f9;color:#1d2733;line-height:1.65}
+body{margin:0;font-family:Prompt,"IBM Plex Sans Thai","Noto Sans Thai",Sarabun,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;background:#f4f6f9;color:#1d2733;line-height:1.65}
 header{background:#123b6d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:1.35rem}h2{font-size:1.15rem;margin:0 0 10px}h3{font-size:1rem;margin:0 0 6px}
 nav{display:flex;gap:6px;padding:8px 16px;background:#fff;border-bottom:1px solid #dde3ea;flex-wrap:wrap}
