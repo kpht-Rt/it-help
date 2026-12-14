@@ -22,6 +22,7 @@ const select = (options, value) => {
   if (value) s.value = value;
   return s;
 };
+const priClass = p => ({ "เร่งด่วน": "pri-urgent", "สูง": "pri-high", "ปกติ": "pri-normal" })[p] || "";
 const asOptions = list => Object.fromEntries(list.map(x => [x, x]));
 const fmt = d => d ? new Date(d).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }) : "-";
 const $main = document.getElementById("main");
@@ -135,7 +136,7 @@ async function reportView() {
       h("h2", {}, "ตรวจสอบข้อมูลก่อนส่ง"),
       h("div", {}, r.summary),
       h("span", { class: "tag" }, "ประเภทปัญหา: " + r.category),
-      h("span", { class: "tag" + (r.priority === "เร่งด่วน" ? " urgent" : "") }, "ความเร่งด่วน: " + r.priority),
+      h("span", { class: "tag " + priClass(r.priority) }, "ความเร่งด่วน: " + r.priority),
       r.missing && h("div", { class: "warn" }, "หากระบุข้อมูลเพิ่มเติมจะช่วยให้แก้ไขได้รวดเร็วขึ้น: " + r.missing + " (กรอกเพิ่มเติมแล้วกดปุ่ม ดูวิธีแก้ อีกครั้ง)"),
       h("h3", {}, "แนวทางแก้ไขเบื้องต้นที่ท่านสามารถลองทำได้ด้วยตนเอง"),
       arts.length ? arts.map(a => h("div", { class: "card" }, h("h3", {}, a.title), h("div", { class: "pre" }, a.steps)))
@@ -176,7 +177,7 @@ async function ticketsView(all) {
       h("h3", {}, t.summary),
       h("span", { class: "tag" }, STATUS[t.status]),
       h("span", { class: "tag" }, t.category || t.suggested_category + " (ระบบประเมินเบื้องต้น)"),
-      h("span", { class: "tag" + ((t.priority || t.suggested_priority) === "เร่งด่วน" ? " urgent" : "") }, t.priority || t.suggested_priority + " (ระบบประเมินเบื้องต้น)"),
+      h("span", { class: "tag " + priClass(t.priority || t.suggested_priority) }, t.priority || t.suggested_priority + " (ระบบประเมินเบื้องต้น)"),
       t.self_solved && h("span", { class: "tag" }, "ผู้แจ้งแก้ไขได้เอง"),
       h("div", {}, `ผู้แจ้ง: ${t.reporter_name} · ${CHANNEL[t.channel]} · ${fmt(t.created_at)}`),
       h("div", {}, `สถานที่: ${t.location || "-"} · เริ่มเกิดปัญหาเมื่อ: ${t.started_when || "-"}`),

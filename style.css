@@ -34,3 +34,7 @@ td input,td select{min-width:150px}
 .ok{background:#e8f6ec;border:1px solid #b9e2c4;border-radius:8px;padding:8px 10px;margin:8px 0}
 img.attach{display:block;max-width:100%;margin-top:8px;border-radius:8px;border:1px solid #e3e8ef}
 .pair{display:flex;gap:8px}.pair select{flex:1}
+
+.tag.pri-urgent{background:#fde2e1;color:#9b1c1c;font-weight:600}
+.tag.pri-high{background:#fff0d6;color:#8a4b00;font-weight:600}
+.tag.pri-normal{background:#dff3e4;color:#1e6b34;font-weight:600}
