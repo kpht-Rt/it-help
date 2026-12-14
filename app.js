@@ -1,6 +1,6 @@
 const db = LIVE ? liveDb() : demoDb();
-const STATUS = { new: "รอเจ้าหน้าที่รับเรื่อง", in_progress: "กำลังแก้ไข", resolved: "แก้ได้แล้ว รอปิดเรื่อง", closed: "เสร็จเรียบร้อย" };
-const CHANNEL = { web: "หน้าเว็บ", phone: "โทรศัพท์", line: "ไลน์", walkin: "เดินมาแจ้ง" };
+const STATUS = { new: "รอเจ้าหน้าที่รับเรื่อง", in_progress: "อยู่ระหว่างดำเนินการแก้ไข", resolved: "แก้ไขแล้ว รอยืนยันการปิดเรื่อง", closed: "ดำเนินการเสร็จสิ้น" };
+const CHANNEL = { web: "หน้าเว็บ", phone: "โทรศัพท์", line: "ไลน์", walkin: "มาแจ้งด้วยตนเอง" };
 const CATS = [...Object.keys(CATEGORIES), "อื่น ๆ"];
 let user = null, view = "report";
 
@@ -129,31 +129,31 @@ async function reportView() {
         await db.insert("tickets", row);
       } catch (e) { sent = false; throw e; }
       Object.values(f).forEach(el => el.value = ""); onBehalf.value = ""; photo.value = "";
-      out.replaceChildren(h("div", { class: "card" }, selfSolved ? "ดีใจที่แก้ได้แล้ว ระบบจดบันทึกไว้เรียบร้อย" : "ส่งเรื่องแล้ว เจ้าหน้าที่จะตรวจสอบให้"));
+      out.replaceChildren(h("div", { class: "card" }, selfSolved ? "ระบบบันทึกข้อมูลเรียบร้อยแล้ว ขอบคุณที่แจ้งผลการแก้ไขปัญหา" : "ส่งเรื่องเรียบร้อยแล้ว เจ้าหน้าที่จะตรวจสอบและดำเนินการต่อไป"));
     });
     out.replaceChildren(h("div", { class: "card" },
       h("h2", {}, "ตรวจสอบข้อมูลก่อนส่ง"),
       h("div", {}, r.summary),
       h("span", { class: "tag" }, "ประเภทปัญหา: " + r.category),
       h("span", { class: "tag" + (r.priority === "เร่งด่วน" ? " urgent" : "") }, "ความเร่งด่วน: " + r.priority),
-      r.missing && h("div", { class: "warn" }, "ถ้าบอกเพิ่มได้จะช่วยให้แก้เร็วขึ้น: " + r.missing + " (กรอกเพิ่มแล้วกดปุ่มดูวิธีแก้อีกครั้ง)"),
-      h("h3", {}, "ลองแก้ด้วยตัวเองก่อน"),
+      r.missing && h("div", { class: "warn" }, "หากระบุข้อมูลเพิ่มเติมจะช่วยให้แก้ไขได้รวดเร็วขึ้น: " + r.missing + " (กรอกเพิ่มเติมแล้วกดปุ่ม ดูวิธีแก้ อีกครั้ง)"),
+      h("h3", {}, "แนวทางแก้ไขเบื้องต้นที่ท่านสามารถลองทำได้ด้วยตนเอง"),
       arts.length ? arts.map(a => h("div", { class: "card" }, h("h3", {}, a.title), h("div", { class: "pre" }, a.steps)))
-                  : h("div", {}, "ยังไม่มีวิธีแก้สำหรับปัญหานี้ กดส่งเรื่องให้เจ้าหน้าที่ได้เลย"),
+                  : h("div", {}, "ยังไม่มีแนวทางแก้ไขสำหรับปัญหานี้ สามารถกดส่งเรื่องให้เจ้าหน้าที่ได้ทันที"),
       h("button", { onclick: send(false) }, "ส่งเรื่องให้เจ้าหน้าที่"),
-      arts.length && r.category !== "รหัสผ่าน/สิทธิ์" ? h("button", { class: "ghost", onclick: send(true) }, "ลองแล้วหาย ไม่ต้องให้เจ้าหน้าที่ช่วย") : null));
+      arts.length && r.category !== "รหัสผ่าน/สิทธิ์" ? h("button", { class: "ghost", onclick: send(true) }, "แก้ไขได้แล้ว ไม่ต้องให้เจ้าหน้าที่ดำเนินการ") : null));
   };
 
   $main.append(h("div", { class: "card" },
     h("h2", {}, "แจ้งปัญหาคอมพิวเตอร์และอินเทอร์เน็ต"),
-    h("div", {}, "ทำ 3 ขั้น: 1) กรอกข้อมูล  2) กดปุ่มดูวิธีแก้  3) กดส่งเรื่อง (เรื่องจะยังไม่ถูกส่งจนกว่าจะกดส่ง) ช่องที่มี * ต้องกรอก"),
-    h("div", { class: "warn" }, "ห้ามพิมพ์รหัสผ่านในแบบฟอร์มนี้ เจ้าหน้าที่จะไม่ขอรหัสผ่านของคุณ"),
+    h("div", {}, "ขั้นตอนการแจ้งปัญหา: 1) กรอกข้อมูล  2) กดปุ่ม ดูวิธีแก้  3) กดส่งเรื่อง (เรื่องจะยังไม่ถูกส่งจนกว่าจะกดปุ่มส่งเรื่อง) ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก"),
+    h("div", { class: "warn" }, "ห้ามระบุรหัสผ่านในแบบฟอร์มนี้ เจ้าหน้าที่จะไม่สอบถามรหัสผ่านของท่าน"),
     staff && h("div", { class: "row" }, field("ช่องทางที่รับแจ้ง", channel), field("ชื่อผู้แจ้ง (กรณีบันทึกแทน)", onBehalf)),
     field("อุปกรณ์หรือระบบที่มีปัญหา *", f.device), list,
     h("div", { class: "row" }, field("สถานที่", f.location), field("เริ่มเกิดปัญหาเมื่อ", f.started_when.box)),
-    field("เกิดปัญหาอย่างไร *", f.description),
-    field("แนบรูป เช่น ภาพหน้าจอที่ขึ้นข้อความผิดพลาด (ไม่บังคับ)", photo),
-    h("div", { class: "muted" }, "อย่าถ่ายให้เห็นรหัสผ่านหรือข้อมูลส่วนตัว ระบบย่อรูปให้อัตโนมัติ"),
+    field("รายละเอียดของปัญหา *", f.description),
+    field("แนบรูปภาพ เช่น ภาพหน้าจอที่แสดงข้อความผิดพลาด (ไม่บังคับ)", photo),
+    h("div", { class: "muted" }, "ไม่ควรถ่ายภาพให้เห็นรหัสผ่านหรือข้อมูลส่วนบุคคล ระบบจะย่อขนาดรูปภาพให้โดยอัตโนมัติ"),
     h("button", { onclick: check }, "ดูวิธีแก้")), out);
 }
 
@@ -162,8 +162,8 @@ async function ticketsView(all) {
   if (!all && LIVE) rows = rows.filter(t => t.reporter_id === user.id);
   const seenBefore = !all ? getSeen() : [];
   if (!all) setSeen(rows.filter(isDone).map(t => t.id));
-  const filter = select({ open: "ยังไม่เสร็จ", closed: "เสร็จแล้ว", all: "ทั้งหมด" }, all ? "open" : "all");
-  const search = h("input", { type: "search", placeholder: "พิมพ์ชื่อผู้แจ้ง อุปกรณ์ สถานที่ หรืออาการ" });
+  const filter = select({ open: "อยู่ระหว่างดำเนินการ", closed: "ดำเนินการเสร็จสิ้น", all: "ทั้งหมด" }, all ? "open" : "all");
+  const search = h("input", { type: "search", placeholder: "ค้นหาจากชื่อผู้แจ้ง อุปกรณ์ สถานที่ หรืออาการ" });
   const box = h("div");
   const draw = () => {
     const q = search.value.trim().toLowerCase();
@@ -175,39 +175,39 @@ async function ticketsView(all) {
     const el = h("div", { class: "card" },
       h("h3", {}, t.summary),
       h("span", { class: "tag" }, STATUS[t.status]),
-      h("span", { class: "tag" }, t.category || t.suggested_category + " (ระบบเดา)"),
-      h("span", { class: "tag" + ((t.priority || t.suggested_priority) === "เร่งด่วน" ? " urgent" : "") }, t.priority || t.suggested_priority + " (ระบบเดา)"),
-      t.self_solved && h("span", { class: "tag" }, "ผู้แจ้งแก้เองได้"),
+      h("span", { class: "tag" }, t.category || t.suggested_category + " (ระบบประเมินเบื้องต้น)"),
+      h("span", { class: "tag" + ((t.priority || t.suggested_priority) === "เร่งด่วน" ? " urgent" : "") }, t.priority || t.suggested_priority + " (ระบบประเมินเบื้องต้น)"),
+      t.self_solved && h("span", { class: "tag" }, "ผู้แจ้งแก้ไขได้เอง"),
       h("div", {}, `ผู้แจ้ง: ${t.reporter_name} · ${CHANNEL[t.channel]} · ${fmt(t.created_at)}`),
       h("div", {}, `สถานที่: ${t.location || "-"} · เริ่มเกิดปัญหาเมื่อ: ${t.started_when || "-"}`),
       h("div", { class: "pre" }, t.description),
-      t.missing_info && h("div", { class: "warn" }, "ควรถามเพิ่ม: " + t.missing_info),
-      t.resolution && h("div", { class: "pre" }, "เจ้าหน้าที่แก้ไขโดย: " + t.resolution));
+      t.missing_info && h("div", { class: "warn" }, "ข้อมูลที่ควรสอบถามเพิ่มเติม: " + t.missing_info),
+      t.resolution && h("div", { class: "pre" }, "วิธีการแก้ไข: " + t.resolution));
     if (t.image_path) {
       const img = h("img", { class: "attach", hidden: true, alt: "รูปที่แนบ" });
       el.append(h("button", { class: "ghost", onclick: run(async () => { img.src = await db.imageUrl(t.image_path); img.hidden = false; }) }, "ดูรูปที่แนบ"), img);
     }
     if (!all && isDone(t)) {
-      el.append(h("div", { class: "ok" }, (seenBefore.includes(t.id) ? "" : "ใหม่: ") + (t.status === "closed" ? "เจ้าหน้าที่แก้ไขและปิดเรื่องนี้แล้ว" : "เจ้าหน้าที่แก้ไขแล้ว รอยืนยันปิดเรื่อง")),
+      el.append(h("div", { class: "ok" }, (seenBefore.includes(t.id) ? "" : "ใหม่: ") + (t.status === "closed" ? "เจ้าหน้าที่ดำเนินการแก้ไขและปิดเรื่องนี้แล้ว" : "เจ้าหน้าที่ดำเนินการแก้ไขแล้ว รอยืนยันการปิดเรื่อง")),
         h("button", { class: "ghost", onclick: run(async () => {
-          if (!confirm("แจ้งว่ายังไม่หาย ให้เจ้าหน้าที่ตรวจสอบอีกครั้ง?")) return;
+          if (!confirm("ยืนยันการแจ้งว่าปัญหายังไม่ได้รับการแก้ไข เพื่อให้เจ้าหน้าที่ตรวจสอบอีกครั้ง?")) return;
           await db.reopen(t.id); await render();
-        }) }, "ยังไม่หาย ขอให้ตรวจอีกครั้ง"));
+        }) }, "ปัญหายังไม่หาย ขอให้ตรวจสอบอีกครั้ง"));
     }
     if (user.role === "staff") {
       const cat = select(asOptions(CATS), t.category || t.suggested_category);
       const pri = select(asOptions(PRIORITIES), t.priority || t.suggested_priority);
       const st = select(STATUS, t.status);
       const res = h("textarea", { value: t.resolution });
-      el.append(h("div", { class: "row" }, field("ประเภทปัญหา", cat), field("ด่วนแค่ไหน", pri), field("ตอนนี้ถึงขั้นไหน", st)),
-        field("แก้ไขอย่างไร", res),
+      el.append(h("div", { class: "row" }, field("ประเภทปัญหา", cat), field("ระดับความเร่งด่วน", pri), field("สถานะการดำเนินการ", st)),
+        field("วิธีการแก้ไข", res),
         h("button", { onclick: run(async () => { await db.update("tickets", t.id, { category: cat.value, priority: pri.value, status: st.value, resolution: res.value }); await render(); }) }, "บันทึก"));
     }
     return el;
   };
   filter.onchange = draw;
   search.oninput = draw;
-  $main.append(h("div", { class: "card" }, h("div", { class: "row" }, field("แสดง", filter), field("ค้นหา", search))), box);
+  $main.append(h("div", { class: "card" }, h("div", { class: "row" }, field("แสดงรายการ", filter), field("ค้นหา", search))), box);
   draw();
 }
 
@@ -217,29 +217,29 @@ async function kbView() {
   const editor = a => {
     const title = h("input", { value: a.title || "" });
     const cat = select(asOptions(CATS), a.category);
-    const keys = h("input", { value: a.keywords || "", placeholder: "คำที่ผู้ใช้น่าจะพิมพ์ คั่นด้วย , เช่น ปริ้น,printer" });
+    const keys = h("input", { value: a.keywords || "", placeholder: "คำที่ผู้ใช้มักใช้ค้นหา คั่นด้วยเครื่องหมาย , เช่น ปริ้น,printer" });
     const steps = h("textarea", { value: a.steps || "" });
     const save = approved => run(async () => {
-      if (!title.value.trim() || !steps.value.trim()) return alert("กรุณากรอกชื่อปัญหาและวิธีแก้");
+      if (!title.value.trim() || !steps.value.trim()) return alert("กรุณากรอกชื่อปัญหาและขั้นตอนการแก้ไข");
       const row = { title: title.value.trim(), category: cat.value, keywords: keys.value, steps: steps.value, approved };
       a.id ? await db.update("kb_articles", a.id, row) : await db.insert("kb_articles", row);
       await render();
     });
     return h("details", { class: "card" },
-      h("summary", {}, a.id ? `${a.approved ? "✔ ผู้ใช้เห็นแล้ว" : "ผู้ใช้ยังไม่เห็น"} : ${a.title}` : "+ เพิ่มวิธีแก้ใหม่"),
-      field("ชื่อปัญหา", title), field("ประเภทปัญหา", cat), field("คำค้นหา", keys), field("วิธีแก้ทีละขั้น", steps),
-      h("button", { onclick: save(true) }, "บันทึกและให้ผู้ใช้เห็น"),
-      h("button", { class: "ghost", onclick: save(false) }, "บันทึกไว้ก่อน (ผู้ใช้ยังไม่เห็น)"),
+      h("summary", {}, a.id ? `${a.approved ? "✔ เผยแพร่แล้ว" : "ยังไม่เผยแพร่"} : ${a.title}` : "+ เพิ่มแนวทางแก้ไขใหม่"),
+      field("ชื่อปัญหา", title), field("ประเภทปัญหา", cat), field("คำค้นหา", keys), field("ขั้นตอนการแก้ไข", steps),
+      h("button", { onclick: save(true) }, "บันทึกและเผยแพร่"),
+      h("button", { class: "ghost", onclick: save(false) }, "บันทึกร่าง (ยังไม่เผยแพร่)"),
       a.id && h("button", { class: "ghost", onclick: run(async () => {
-        if (!confirm(`ลบวิธีแก้ "${a.title}" ?\n(ลบแล้วกู้คืนไม่ได้)`)) return;
+        if (!confirm(`ลบแนวทางแก้ไข "${a.title}" ?\n(ลบแล้วไม่สามารถกู้คืนได้)`)) return;
         await db.remove("kb_articles", a.id); await render();
-      }) }, "ลบวิธีแก้นี้"));
+      }) }, "ลบแนวทางแก้ไขนี้"));
   };
   if (staff) $main.append(editor({}), ...rows.map(editor));
   else {
     const ok = rows.filter(a => a.approved);
     $main.append(...(ok.length ? ok.map(a => h("div", { class: "card" }, h("h3", {}, a.title), h("span", { class: "tag" }, a.category), h("div", { class: "pre" }, a.steps)))
-                              : [h("div", { class: "card" }, "ยังไม่มีวิธีแก้ปัญหาให้อ่าน")]));
+                              : [h("div", { class: "card" }, "ยังไม่มีแนวทางแก้ไขปัญหาให้อ่าน")]));
   }
 }
 
@@ -253,7 +253,7 @@ async function assetsView() {
         h("td", { class: "actions" },
           h("button", { class: "ghost", onclick: () => { editingAsset = a.id; render(); } }, "แก้ไข"),
           h("button", { class: "ghost", onclick: run(async () => {
-            if (!confirm(`ลบ "${a.name}" ออกจากรายการ?\n(เรื่องที่แจ้งไปแล้วไม่ถูกลบ)`)) return;
+            if (!confirm(`ลบ "${a.name}" ออกจากรายการ?\n(เรื่องที่แจ้งไปแล้วจะไม่ถูกลบ)`)) return;
             await db.remove("assets", a.id); await render();
           }) }, "ลบ")));
     }
@@ -277,13 +277,13 @@ async function passwordView() {
   const p1 = h("input", { type: "password", autocomplete: "new-password" }), p2 = h("input", { type: "password", autocomplete: "new-password" });
   $main.append(h("div", { class: "card", style: "max-width:460px;margin:0 auto" },
     h("h3", {}, "เปลี่ยนรหัสผ่าน"),
-    h("p", { class: "muted" }, "ตั้งรหัสผ่านใหม่ที่จำง่ายสำหรับคุณ ยาวอย่างน้อย 8 ตัวอักษร และไม่ซ้ำกับรหัสที่ใช้ที่อื่น"),
-    field("รหัสผ่านใหม่", p1), field("พิมพ์รหัสผ่านใหม่อีกครั้ง", p2),
+    h("p", { class: "muted" }, "กรุณาตั้งรหัสผ่านใหม่ที่มีความยาวอย่างน้อย 8 ตัวอักษร และไม่ซ้ำกับรหัสผ่านของระบบอื่น"),
+    field("รหัสผ่านใหม่", p1), field("ยืนยันรหัสผ่านใหม่", p2),
     h("button", { onclick: run(async () => {
       if (p1.value.length < 8) return alert("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
-      if (p1.value !== p2.value) return alert("รหัสผ่านสองช่องไม่ตรงกัน");
+      if (p1.value !== p2.value) return alert("รหัสผ่านที่ยืนยันไม่ตรงกับรหัสผ่านใหม่");
       await db.changePassword(p1.value);
-      alert("เปลี่ยนรหัสผ่านเรียบร้อย ครั้งหน้าให้เข้าสู่ระบบด้วยรหัสใหม่");
+      alert("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว การเข้าสู่ระบบครั้งถัดไปให้ใช้รหัสผ่านใหม่");
       view = "report"; await render();
     }) }, "บันทึกรหัสผ่านใหม่"),
     h("button", { class: "ghost", onclick: run(async () => { view = "report"; await render(); }) }, "ยกเลิก")));
@@ -310,17 +310,17 @@ async function statsView() {
       current.forEach(t => { const k = key(t); m[k] = (m[k] || 0) + 1; });
       return h("div", { class: "card" }, h("h3", {}, title), Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n]) => h("div", { class: "bar" },
         h("span", {}, k), h("span", { class: "track" }, h("span", { class: "fill", style: `width:${n * 100 / Math.max(...Object.values(m))}%` })), h("b", {}, String(n)))),
-        current.length ? null : h("div", {}, "ยังไม่มีข้อมูลในเดือนนี้"));
+        current.length ? null : h("div", {}, "ยังไม่มีข้อมูลในเดือนที่เลือก"));
     };
     out.replaceChildren(
       h("div", { class: "row" },
         stat("เรื่องที่แจ้งทั้งหมด", current.length),
-        stat("เสร็จเรียบร้อยแล้ว", current.filter(t => t.status === "closed").length),
-        stat("ผู้แจ้งแก้เองได้", pct(current.filter(t => t.self_solved).length, current.length)),
+        stat("ดำเนินการเสร็จสิ้น", current.filter(t => t.status === "closed").length),
+        stat("ผู้แจ้งแก้ไขได้เอง", pct(current.filter(t => t.self_solved).length, current.length)),
         stat("ระบบคัดประเภทปัญหาได้ถูกต้อง", pct(confirmed.filter(t => t.category === t.suggested_category).length, confirmed.length)),
         stat("เฉลี่ยรอเจ้าหน้าที่รับเรื่อง", avg)),
       group("ประเภทปัญหาที่พบ", t => t.category || t.suggested_category),
-      group("ความด่วนของเรื่อง", t => t.priority || t.suggested_priority),
+      group("ระดับความเร่งด่วน", t => t.priority || t.suggested_priority),
       group("ช่องทางที่รับแจ้ง", t => CHANNEL[t.channel]));
   };
   const csv = () => {

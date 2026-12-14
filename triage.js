@@ -24,10 +24,10 @@ function triage(t) {
   }
   const priority = countHits(text, URGENT) ? "เร่งด่วน" : countHits(text, HIGH) ? "สูง" : "ปกติ";
   const missing = [];
-  if (!t.device.trim()) missing.push("อุปกรณ์/โปรแกรมใด");
-  if (t.description.trim().length < 20) missing.push("อาการอย่างละเอียด");
+  if (!t.device.trim()) missing.push("อุปกรณ์หรือโปรแกรมที่มีปัญหา");
+  if (t.description.trim().length < 20) missing.push("รายละเอียดของอาการ");
   if (!t.started_when.trim()) missing.push("เริ่มเกิดปัญหาเมื่อ");
-  if (!t.location.trim()) missing.push("สถานที่/ห้อง");
+  if (!t.location.trim()) missing.push("สถานที่");
   const short = t.description.trim().replace(/\s+/g, " ");
   const summary = `${t.device || "ไม่ระบุอุปกรณ์"}: ${short.length > 90 ? short.slice(0, 90) + "…" : short}`;
   return { category, priority, missing: missing.join(", "), summary };
