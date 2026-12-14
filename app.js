@@ -115,7 +115,7 @@ async function reportView() {
 
   const check = () => {
     const t = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value.trim()]));
-    if (!t.device || !t.description) return alert("กรุณาบอกว่าอะไรเสีย และเกิดปัญหาอย่างไร");
+    if (!t.device || !t.description) return alert("กรุณาระบุอุปกรณ์หรือระบบที่มีปัญหา และลักษณะของปัญหา");
     const r = triage(t), arts = suggestArticles(t, kb);
     let sent = false;
     const send = selfSolved => run(async () => {
@@ -148,9 +148,9 @@ async function reportView() {
     h("h2", {}, "แจ้งปัญหาคอมพิวเตอร์และอินเทอร์เน็ต"),
     h("div", {}, "ทำ 3 ขั้น: 1) กรอกข้อมูล  2) กดปุ่มดูวิธีแก้  3) กดส่งเรื่อง (เรื่องจะยังไม่ถูกส่งจนกว่าจะกดส่ง) ช่องที่มี * ต้องกรอก"),
     h("div", { class: "warn" }, "ห้ามพิมพ์รหัสผ่านในแบบฟอร์มนี้ เจ้าหน้าที่จะไม่ขอรหัสผ่านของคุณ"),
-    staff && h("div", { class: "row" }, field("รับแจ้งมาทางไหน", channel), field("ชื่อคนที่แจ้ง (กรณีกรอกแทน)", onBehalf)),
-    field("อะไรมีปัญหา *", f.device), list,
-    h("div", { class: "row" }, field("อยู่ที่ไหน", f.location), field("เป็นตั้งแต่เมื่อไร", f.started_when.box)),
+    staff && h("div", { class: "row" }, field("ช่องทางที่รับแจ้ง", channel), field("ชื่อผู้แจ้ง (กรณีบันทึกแทน)", onBehalf)),
+    field("อุปกรณ์หรือระบบที่มีปัญหา *", f.device), list,
+    h("div", { class: "row" }, field("สถานที่", f.location), field("เริ่มเกิดปัญหาเมื่อ", f.started_when.box)),
     field("เกิดปัญหาอย่างไร *", f.description),
     field("แนบรูป เช่น ภาพหน้าจอที่ขึ้นข้อความผิดพลาด (ไม่บังคับ)", photo),
     h("div", { class: "muted" }, "อย่าถ่ายให้เห็นรหัสผ่านหรือข้อมูลส่วนตัว ระบบย่อรูปให้อัตโนมัติ"),
@@ -179,7 +179,7 @@ async function ticketsView(all) {
       h("span", { class: "tag" + ((t.priority || t.suggested_priority) === "เร่งด่วน" ? " urgent" : "") }, t.priority || t.suggested_priority + " (ระบบเดา)"),
       t.self_solved && h("span", { class: "tag" }, "ผู้แจ้งแก้เองได้"),
       h("div", {}, `ผู้แจ้ง: ${t.reporter_name} · ${CHANNEL[t.channel]} · ${fmt(t.created_at)}`),
-      h("div", {}, `ที่ไหน: ${t.location || "-"} · เป็นตั้งแต่: ${t.started_when || "-"}`),
+      h("div", {}, `สถานที่: ${t.location || "-"} · เริ่มเกิดปัญหาเมื่อ: ${t.started_when || "-"}`),
       h("div", { class: "pre" }, t.description),
       t.missing_info && h("div", { class: "warn" }, "ควรถามเพิ่ม: " + t.missing_info),
       t.resolution && h("div", { class: "pre" }, "เจ้าหน้าที่แก้ไขโดย: " + t.resolution));
@@ -321,7 +321,7 @@ async function statsView() {
         stat("เฉลี่ยรอเจ้าหน้าที่รับเรื่อง", avg)),
       group("ประเภทปัญหาที่พบ", t => t.category || t.suggested_category),
       group("ความด่วนของเรื่อง", t => t.priority || t.suggested_priority),
-      group("แจ้งเข้ามาทางไหน", t => CHANNEL[t.channel]));
+      group("ช่องทางที่รับแจ้ง", t => CHANNEL[t.channel]));
   };
   const csv = () => {
     const cols = ["id", "created_at", "reporter_name", "channel", "device", "location", "description", "suggested_category", "category", "priority", "status", "self_solved", "resolution", "confirmed_at", "closed_at"];
