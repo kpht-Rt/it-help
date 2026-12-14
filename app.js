@@ -84,13 +84,26 @@ function loginView() {
     h("h2", {}, "เข้าสู่ระบบ"), field("อีเมล", email), field("รหัสผ่าน (ของระบบแจ้งปัญหานี้)", pass), h("button", {}, "เข้าสู่ระบบ")));
 }
 
+// เลือกวันและเวลาที่เริ่มเป็น (เวลาทุก 30 นาที ครบ 24 ชั่วโมง)
+function startedWhen() {
+  const days = ["วันนี้", "เมื่อวาน", "2 วันก่อน", "3 วันก่อน", "4-7 วันก่อน", "นานกว่า 1 สัปดาห์"];
+  const times = [];
+  for (let m = 0; m < 1440; m += 30) times.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")} น.`);
+  const day = select({ "": "เลือกวัน", ...asOptions(days) }), time = select({ "": "เลือกเวลา", ...asOptions(times) });
+  return {
+    box: h("div", { class: "pair" }, day, time),
+    get value() { return [day.value, time.value && (day.value ? "" : "เวลา ") + time.value].filter(Boolean).join(" "); },
+    set value(v) { day.value = ""; time.value = ""; }
+  };
+}
+
 async function reportView() {
   const kb = await db.list("kb_articles");
   const assets = await db.list("assets");
   const f = {
     device: h("input", { placeholder: "เช่น เครื่องพิมพ์ห้องธุรการ, Wi-Fi, Zoom" }),
     location: h("input", { placeholder: "เช่น ชั้น 2 ห้องธุรการ" }),
-    started_when: h("input", { placeholder: "เช่น เช้าวันนี้ 9.00 น." }),
+    started_when: startedWhen(),
     description: h("textarea", { placeholder: "เช่น สั่งพิมพ์แล้วไม่ออก มีไฟสีแดงกะพริบ ลองปิดเปิดเครื่องแล้ว" })
   };
   const list = h("datalist", { id: "assetlist" }, assets.map(a => h("option", { value: a.name })));
@@ -137,7 +150,7 @@ async function reportView() {
     h("div", { class: "warn" }, "ห้ามพิมพ์รหัสผ่านในแบบฟอร์มนี้ เจ้าหน้าที่จะไม่ขอรหัสผ่านของคุณ"),
     staff && h("div", { class: "row" }, field("รับแจ้งมาทางไหน", channel), field("ชื่อคนที่แจ้ง (กรณีกรอกแทน)", onBehalf)),
     field("อะไรมีปัญหา *", f.device), list,
-    h("div", { class: "row" }, field("อยู่ที่ไหน", f.location), field("เป็นตั้งแต่เมื่อไร", f.started_when)),
+    h("div", { class: "row" }, field("อยู่ที่ไหน", f.location), field("เป็นตั้งแต่เมื่อไร", f.started_when.box)),
     field("เกิดปัญหาอย่างไร *", f.description),
     field("แนบรูป เช่น ภาพหน้าจอที่ขึ้นข้อความผิดพลาด (ไม่บังคับ)", photo),
     h("div", { class: "muted" }, "อย่าถ่ายให้เห็นรหัสผ่านหรือข้อมูลส่วนตัว ระบบย่อรูปให้อัตโนมัติ"),
