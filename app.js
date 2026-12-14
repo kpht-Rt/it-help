@@ -290,6 +290,44 @@ async function passwordView() {
     h("button", { class: "ghost", onclick: run(async () => { view = "report"; await render(); }) }, "ยกเลิก")));
 }
 
+const svgEl = (tag, attrs = {}, ...kids) => {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  kids.forEach(k => el.append(k));
+  return el;
+};
+const PRI_COLOR = { "เร่งด่วน": "#c0392b", "สูง": "#e08a00", "ปกติ": "#2e8b4f" };
+const PALETTE = ["#1c5fad", "#e08a00", "#2e8b4f", "#8e5bb5", "#c0392b", "#5a6775"];
+function donut(entries, colorOf) {
+  const total = entries.reduce((s, [, n]) => s + n, 0);
+  const R = 42, C = 2 * Math.PI * R;
+  const svg = svgEl("svg", { viewBox: "0 0 120 120", width: "120", height: "120", role: "img", "aria-label": "กราฟวงกลมแสดงสัดส่วน" });
+  svg.append(svgEl("circle", { cx: 60, cy: 60, r: R, fill: "none", stroke: "#e7edf5", "stroke-width": 18 }));
+  let off = 0;
+  entries.forEach(([k, n], i) => {
+    const len = total ? n / total * C : 0;
+    svg.append(svgEl("circle", { cx: 60, cy: 60, r: R, fill: "none", stroke: colorOf(k, i), "stroke-width": 18,
+      "stroke-dasharray": `${len} ${C - len}`, "stroke-dashoffset": -off, transform: "rotate(-90 60 60)" }));
+    off += len;
+  });
+  const mid = svgEl("text", { x: 60, y: 66, "text-anchor": "middle", "font-size": 20, "font-weight": 700, fill: "#1d2733" });
+  mid.textContent = String(total);
+  svg.append(mid);
+  return svg;
+}
+function trendChart(counts, prevTotal) {
+  const W = 640, H = 150, pad = 24, n = counts.length, max = Math.max(1, ...counts);
+  const bw = (W - pad * 2) / n;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "trend", role: "img", "aria-label": "กราฟแสดงจำนวนเรื่องที่แจ้งรายวัน" });
+  svg.append(svgEl("line", { x1: pad, y1: H - 22, x2: W - pad, y2: H - 22, stroke: "#c9d3df" }));
+  counts.forEach((c, i) => {
+    const bh = c / max * (H - 50);
+    svg.append(svgEl("rect", { x: pad + i * bw + 1.5, y: H - 22 - bh, width: Math.max(2, bw - 3), height: bh, rx: 2, fill: "#1c5fad" }));
+    if (c) { const t = svgEl("text", { x: pad + i * bw + bw / 2, y: H - 26 - bh, "text-anchor": "middle", "font-size": 10, fill: "#1d2733" }); t.textContent = String(c); svg.append(t); }
+    if ((i + 1) % 5 === 0 || i === 0) { const t = svgEl("text", { x: pad + i * bw + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 10, fill: "#5a6775" }); t.textContent = String(i + 1); svg.append(t); }
+  });
+  return svg;
+}
 async function statsView() {
   const rows = await db.list("tickets");
   const now = new Date();
@@ -313,16 +351,56 @@ async function statsView() {
         h("span", {}, k), h("span", { class: "track" }, h("span", { class: "fill", style: `width:${n * 100 / Math.max(...Object.values(m))}%` })), h("b", {}, String(n)))),
         current.length ? null : h("div", {}, "ยังไม่มีข้อมูลในเดือนที่เลือก"));
     };
+    const days = new Date(+month.value.slice(0, 4), +month.value.slice(5, 7), 0).getDate();
+    const perDay = Array(days).fill(0);
+    current.forEach(t => { perDay[new Date(t.created_at).getDate() - 1]++; });
+    const prevDate = new Date(+month.value.slice(0, 4), +month.value.slice(5, 7) - 2, 1);
+    const prevKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+    const prevTotal = rows.filter(t => { const d = new Date(t.created_at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` === prevKey; }).length;
+    const diff = current.length - prevTotal;
+    const trendNote = prevTotal ? `เดือนก่อนหน้ามี ${prevTotal} เรื่อง (${diff === 0 ? "เท่าเดิม" : (diff > 0 ? "เพิ่มขึ้น " : "ลดลง ") + Math.abs(diff) + " เรื่อง"})` : "ยังไม่มีข้อมูลเดือนก่อนหน้าเพื่อเปรียบเทียบ";
+    const day = 864e5;
+    const waiting = rows.filter(t => t.status === "new" && now - new Date(t.created_at) > 2 * day);
+    const slow = rows.filter(t => ["in_progress", "resolved"].includes(t.status) && now - new Date(t.created_at) > 7 * day);
+    const urgentOpen = rows.filter(t => t.status !== "closed" && (t.priority || t.suggested_priority) === "เร่งด่วน");
+    const alertBox = (label, list, cls) => h("div", { class: "card alert " + (list.length ? cls : "calm") }, label,
+      h("div", { class: "stat" }, String(list.length)), h("div", { class: "muted" }, list.length ? "เรื่อง " + list.slice(0, 8).map(t => "#" + t.id).join(" ") : "ไม่มีรายการค้าง"));
+    const top = (title, key) => {
+      const m = {};
+      current.forEach(t => { const k = (key(t) || "").trim(); if (k) m[k] = (m[k] || 0) + 1; });
+      const e = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      return h("div", { class: "card" }, h("h3", {}, title), e.length ? e.map(([k, n]) => h("div", { class: "bar" },
+        h("span", {}, k), h("span", { class: "track" }, h("span", { class: "fill", style: `width:${n * 100 / e[0][1]}%` })), h("b", {}, String(n)))) : h("div", {}, "ยังไม่มีข้อมูลในเดือนที่เลือก"));
+    };
+    const pieCard = (title, key, colorOf) => {
+      const m = {};
+      current.forEach(t => { const k = key(t); m[k] = (m[k] || 0) + 1; });
+      const e = Object.entries(m).sort((a, b) => b[1] - a[1]);
+      return h("div", { class: "card" }, h("h3", {}, title), e.length ? h("div", { class: "pie" }, donut(e, colorOf),
+        h("div", {}, e.map(([k, n], i) => h("div", { class: "legend" }, h("i", { style: `background:${colorOf(k, i)}` }), `${k}: ${n} เรื่อง (${Math.round(n * 100 / current.length)}%)`))))
+        : h("div", {}, "ยังไม่มีข้อมูลในเดือนที่เลือก"));
+    };
     out.replaceChildren(
+      h("h3", {}, "เรื่องที่ต้องติดตาม (ทุกเดือน ณ ปัจจุบัน)"),
+      h("div", { class: "row" },
+        alertBox("รอรับเรื่องเกิน 2 วัน", waiting, "bad"),
+        alertBox("ยังไม่ปิดเกิน 7 วัน", slow, "warn2"),
+        alertBox("เร่งด่วนที่ยังไม่ปิด", urgentOpen, "bad")),
+      h("h3", {}, "ภาพรวมของเดือนที่เลือก"),
       h("div", { class: "row" },
         stat("เรื่องที่แจ้งทั้งหมด", current.length),
         stat("ดำเนินการเสร็จสิ้น", current.filter(t => t.status === "closed").length),
         stat("ผู้แจ้งแก้ไขได้เอง", pct(current.filter(t => t.self_solved).length, current.length)),
         stat("ระบบคัดประเภทปัญหาได้ถูกต้อง", pct(confirmed.filter(t => t.category === t.suggested_category).length, confirmed.length)),
         stat("เฉลี่ยรอเจ้าหน้าที่รับเรื่อง", avg)),
+      h("div", { class: "card" }, h("h3", {}, "จำนวนเรื่องที่แจ้งรายวัน"), trendChart(perDay, prevTotal), h("div", { class: "muted" }, trendNote)),
       group("ประเภทปัญหาที่พบ", t => t.category || t.suggested_category),
-      group("ระดับความเร่งด่วน", t => t.priority || t.suggested_priority),
-      group("ช่องทางที่รับแจ้ง", t => CHANNEL[t.channel]));
+      h("div", { class: "row" },
+        pieCard("ระดับความเร่งด่วน", t => t.priority || t.suggested_priority, k => PRI_COLOR[k] || "#5a6775"),
+        pieCard("ช่องทางที่รับแจ้ง", t => CHANNEL[t.channel], (k, i) => PALETTE[i % PALETTE.length])),
+      h("div", { class: "row" },
+        top("อุปกรณ์หรือระบบที่มีปัญหาบ่อย (5 อันดับแรก)", t => t.device),
+        top("สถานที่ที่แจ้งปัญหาบ่อย (5 อันดับแรก)", t => t.location)));
   };
   const csv = () => {
     const cols = ["id", "created_at", "reporter_name", "channel", "device", "location", "description", "suggested_category", "category", "priority", "status", "self_solved", "resolution", "confirmed_at", "closed_at"];
