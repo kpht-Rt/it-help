@@ -357,14 +357,6 @@ async function statsView() {
         h("span", {}, k), h("span", { class: "track" }, h("span", { class: "fill", style: `width:${n * 100 / Math.max(...Object.values(m))}%` })), h("b", {}, String(n)))),
         current.length ? null : h("div", {}, "ยังไม่มีข้อมูลในเดือนที่เลือก"));
     };
-    const days = new Date(+month.value.slice(0, 4), +month.value.slice(5, 7), 0).getDate();
-    const perDay = Array(days).fill(0);
-    current.forEach(t => { perDay[new Date(t.created_at).getDate() - 1]++; });
-    const prevDate = new Date(+month.value.slice(0, 4), +month.value.slice(5, 7) - 2, 1);
-    const prevKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
-    const prevTotal = rows.filter(t => { const d = new Date(t.created_at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` === prevKey; }).length;
-    const diff = current.length - prevTotal;
-    const trendNote = prevTotal ? `เดือนก่อนหน้ามี ${prevTotal} เรื่อง (${diff === 0 ? "เท่าเดิม" : (diff > 0 ? "เพิ่มขึ้น " : "ลดลง ") + Math.abs(diff) + " เรื่อง"})` : "ยังไม่มีข้อมูลเดือนก่อนหน้าเพื่อเปรียบเทียบ";
     const day = 864e5;
     const waiting = rows.filter(t => t.status === "new" && now - new Date(t.created_at) > 2 * day);
     const slow = rows.filter(t => ["in_progress", "resolved"].includes(t.status) && now - new Date(t.created_at) > 7 * day);
@@ -399,7 +391,6 @@ async function statsView() {
         stat("ผู้แจ้งแก้ไขได้เอง", pct(current.filter(t => t.self_solved).length, current.length)),
         stat("ระบบคัดประเภทปัญหาได้ถูกต้อง", pct(confirmed.filter(t => t.category === t.suggested_category).length, confirmed.length)),
         stat("เฉลี่ยรอเจ้าหน้าที่รับเรื่อง", avg)),
-      h("div", { class: "card" }, h("h3", {}, "จำนวนเรื่องที่แจ้งรายวัน"), trendChart(perDay, prevTotal), h("div", { class: "muted" }, trendNote)),
       group("ประเภทปัญหาที่พบ", t => t.category || t.suggested_category),
       h("div", { class: "row" },
         pieCard("ระดับความเร่งด่วน", t => t.priority || t.suggested_priority, k => PRI_COLOR[k] || "#5a6775"),
